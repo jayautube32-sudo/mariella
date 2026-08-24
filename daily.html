@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Messages For You</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            min-height: 100%;
+            font-family: 'Lora', serif;
+            color: #333;
+            background-color: #f7f4f0;
+        }
+
+        .bg-image {
+            background-image: url('https://thumb.ac-illust.com/fd/fdf3bdfd628f5a758d10435ae112cd21_t.jpeg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            height: 100vh;
+            width: 100%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: -2;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(2px);
+            z-index: -1;
+        }
+
+        .back-nav {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.85);
+            color: #444;
+            text-decoration: none;
+            padding: 10px 16px;
+            border-radius: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            font-size: 0.95rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+            z-index: 10;
+            backdrop-filter: blur(4px);
+        }
+
+        .back-nav:hover {
+            background: rgba(255, 255, 255, 1);
+            transform: translateY(-2px);
+        }
+
+        .container {
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 70px 16px 40px;
+        }
+
+        h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.5rem;
+            color: #444;
+            margin: 0 0 8px;
+            text-align: center;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 0.95rem;
+            color: #666;
+            margin-bottom: 36px;
+            font-style: italic;
+        }
+
+        .entries-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .entry {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 24px 28px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+            line-height: 1.8;
+            font-size: 1.05rem;
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        .entry-date {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .entry p {
+            margin: 0;
+            white-space: pre-line;
+        }
+
+        .loading-text {
+            text-align: center;
+            color: #777;
+            font-style: italic;
+            padding: 30px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 480px) {
+            .entry {
+                padding: 18px 20px;
+                font-size: 1rem;
+            }
+
+            .container {
+                padding-top: 60px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="bg-image"></div>
+    <div class="overlay"></div>
+
+    <a href="index.htm" class="back-nav" title="Back to Letter">
+        <span>&larr;</span> Main Letter
+    </a>
+
+    <div class="container">
+        <h1>Daily Thoughts</h1>
+        <div class="subtitle">So im pretty sure you arent going to open this website again in near future, since we are talking.,
+            I wasnt really planning to make any changes but since you already ghosted me and I dont think you plan to talk to me.
+            back to crying to sleep. Hahahahahaha
+            well im atleast glad to know you are doing okay.
+            
+        </div>
+
+        <div class="entries-list" id="entries-container">
+            <div class="loading-text">Loading messages...</div>
+        </div>
+    </div>
+
+    <script>
+        // PASTE YOUR GOOGLE SHEET ID HERE
+        const SHEET_ID = '1CvMT8N7KSG0l5f70yolBot02bmvH0OA5B5NxmBZGG9U';
+        const SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json`;
+
+        async function fetchMessages() {
+            const container = document.getElementById('entries-container');
+            try {
+                const res = await fetch(SHEET_URL);
+                const text = await res.text();
+                
+                // Extract valid JSON from Google's response wrapper
+                const json = JSON.parse(text.substring(47).slice(0, -2));
+                const rows = json.table.rows;
+
+                if (!rows || rows.length === 0) {
+                    container.innerHTML = '<div class="loading-text">No messages yet.</div>';
+                    return;
+                }
+
+                container.innerHTML = '';
+
+                // Reverse rows so newest entries appear at the top
+                rows.reverse().forEach(row => {
+                    // Change this line:
+const date = row.c[0] ? (row.c[0].f || row.c[0].v) : '';
+                    const message = row.c[1] ? row.c[1].v : '';
+
+                    if (!message) return;
+
+                    const card = document.createElement('div');
+                    card.className = 'entry';
+                    card.innerHTML = `
+                        <span class="entry-date">${date}</span>
+                        <p>${message}</p>
+                    `;
+                    container.appendChild(card);
+                });
+            } catch (error) {
+                console.error(error);
+                container.innerHTML = '<div class="loading-text">Could not load messages at this time.</div>';
+            }
+        }
+
+        fetchMessages();
+    </script>
+
+</body>
+
+</html>
