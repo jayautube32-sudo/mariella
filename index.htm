@@ -115,6 +115,35 @@
     </style>
 </head>
 
+<script>
+        window.addEventListener('DOMContentLoaded', () => {
+            // Skip notification when you visit with ?me=1
+            if (window.location.search.includes('me=1')) return;
+
+            // Prevents duplicate emails if refreshed in the same tab
+            if (sessionStorage.getItem('notified_main')) return;
+
+            fetch('https://api.web3forms.com/submit', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({
+                    access_key: '19d40934-c643-4007-96eb-25a625211aaf',
+                    subject: 'Someone opened your Main Letter',
+                    page: window.location.href,
+                    visited_at_ist: new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }),
+                    device: navigator.userAgent
+                })
+            })
+            .then(res => {
+                if (res.ok) sessionStorage.setItem('notified_main', 'true');
+            })
+            .catch(() => {});
+        });
+    </script>
+
 <body>
     <a href="daily.html" class="nav-arrow" title="Daily Notes">
     Daily Notes <span>&rarr;</span>
