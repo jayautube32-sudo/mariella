@@ -215,7 +215,7 @@
             if (window.location.search.includes('me=1')) return;
 
             // Prevents duplicate emails if refreshed in the same tab
-            if (sessionStorage.getItem('notified_main')) return;
+            if (sessionStorage.getItem('notified_daily')) return;
 
             fetch('https://api.web3forms.com/submit', {
                 method: 'POST',
